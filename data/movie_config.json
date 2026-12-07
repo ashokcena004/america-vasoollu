@@ -57,5 +57,17 @@
     "release_date": "2026-11-20",
     "ignore_soldout_chains": ["AMC"],
     "extra": []
+  },
+
+  "dada": {
+    "movie_url": ["https://www.fandango.com/dada-2026-247784/movie-overview"],
+    "average_price": 25.0,
+    "max_price": 25.0,
+    "default_language": "Telugu",
+    "poster_url": "https://cdn.district.in/movies-assets/images/cinema/dada-poster-8b4d6530-aa8a-11f1-a34f-db50dbb91d4f.jpg?im=Resize,width=400",
+    "cover_url": "https://static.toiimg.com/thumb/resizemode-4,width-1280,height-720,msid-133872446/133872446.jpg",
+    "release_date": "2026-12-24",
+    "ignore_soldout_chains": ["AMC"],
+    "extra": []
   }
 }
