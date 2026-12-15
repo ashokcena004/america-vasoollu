@@ -70,15 +70,16 @@
     "ignore_soldout_chains": ["AMC"],
     "extra": []
   },
-    "kaaka": {
-    "movie_url": ["https://www.fandango.com/kaaka-2027-248728/movie-overview"],
-    "average_price": 25.0,
-    "max_price": 25.0,
-    "default_language": "Telugu",
-    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTFkNjU1M2MtNGFlOC00Mjc4LWE0MGYtNWJmZjBkMGJlZjdiXkEyXkFqcGc@._V1_.jpg",
-    "cover_url": "https://i.cdn.newsbytesapp.com/images/l144_4931795945653.jpg",
-    "release_date": "2027-01-13",
-    "ignore_soldout_chains": ["AMC"],
-    "extra": []
+
+  "january-12-vidudala": {
+      "movie_url": ["https://www.fandango.com/january-12-vidudala-248907/movie-overview"],
+      "average_price": 20.0,
+      "max_price": 20.0,
+      "default_language": "Telugu",
+      "poster_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7MIruXo9ZrKjkDX7Al4S5ouwBI7GMQ81s41TqGvNLULBrAmsqEBywG6s&s=10",
+      "cover_url": "https://cdn.district.in/movies-assets/images/cinema/JANUARY-12-VIDUDALA-hoir-0921c3f0-9c5f-11f1-ba88-af4b1f6aa653.jpg",
+      "release_date": "2027-01-12",
+      "ignore_soldout_chains": ["AMC"],
+      "extra": []
   }
 }
