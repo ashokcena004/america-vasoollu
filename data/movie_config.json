@@ -1,76 +1,4 @@
 {
-  "jailer-2": {
-    "movie_url": ["https://www.fandango.com/jailer-2-247862/movie-overview"],
-    "average_price": 22.0,
-    "max_price": 22.0,
-    "default_language": "Tamil",
-    "poster_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAT86_NaAaV-y8qwHz5J6_nngKRnoiyTlDJ2_E7IvjwgAMi3nEfVVwrA-x&s=10",
-    "cover_url": "https://images.ctfassets.net/0scfp84lysj4/5dIBtestjrz9G5hvVDnIW8/551596f383ebae36e915f19eb698a2b2/teqjvs_BACKDROP_2_1080px.jpg",
-    "release_date": "2026-10-14",
-    "ignore_soldout_chains": [],
-    "extra": []
-  },
-
-  "ramayana": {
-    "movie_url": ["https://www.fandango.com/ramayana-2026-245446/movie-overview", "https://www.fandango.com/ramayana-rise-of-a-legend-english-2026-248284/movie-overview"],
-    "average_price": 30.0,
-    "max_price": 30.0,
-    "default_language": "Hindi",
-    "poster_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBfalsoCg8tQK_vrqtrWV6-ABLukoy5dVQYu1kNOfSYa6H0-SxLoGZDnU&s=10",
-    "cover_url": "https://m.media-amazon.com/images/M/MV5BODRjNWFlMjUtYzFhNy00ZGNmLTgxYzktMGViMTMxN2RjODIwXkEyXkFqcGc@._V1_.jpg",
-    "release_date": "2026-11-04",
-    "ignore_soldout_chains": ["AMC"],
-    "extra": ["EXTRA", "", "", 10000.0, 0, 500]
-  },
-
-  "aadarsha-kutumbam-house-no-47": {
-    "movie_url": ["https://www.fandango.com/aadarsha-kutumbam-house-no-47-ak47-247720/movie-overview"],
-    "average_price": 22.0,
-    "max_price": 22.0,
-    "default_language": "Telugu",
-    "poster_url": "https://in.bmscdn.com/events/moviecard/ET00475942.jpg",
-    "cover_url": "https://assets-in.bmscdn.com/discovery-catalog/events/et00475942-sxtgavdbzp-landscape.jpg",
-    "release_date": "2026-10-30",
-    "ignore_soldout_chains": ["AMC"],
-    "extra": []
-  },
-
-  "scene": {
-    "movie_url": ["https://www.fandango.com/scene-2026-248114/movie-overview"],
-    "average_price": 20.0,
-    "max_price": 20.0,
-    "default_language": "Tamil",
-    "poster_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnj9XkbFhrGABEnU9hq4hk26ruwko85moabUEOcpRnSeg1i5aSfSN7yp4&s=10",
-    "cover_url": "https://i0.wp.com/indiaglitz.com/wp-content/uploads/2026/10/scene-first-single.jpg",
-    "release_date": "2026-11-06",
-    "ignore_soldout_chains": ["AMC"],
-    "extra": []
-  },
-
-  "om": {
-    "movie_url": ["https://www.fandango.com/om-chapter-1-udhiram-the-blood-wood-248486/movie-overview"],
-    "average_price": 20.0,
-    "max_price": 20.0,
-    "default_language": "Tamil",
-    "poster_url": "https://m.media-amazon.com/images/M/MV5BNjY3ZDQzMzgtMWRhZS00OWYyLTk3ZjYtMzMzM2U2NmQ3MTAyXkEyXkFqcGc@._V1_.jpg",
-    "cover_url": "https://www.vellinakshatram.com/h-upload/2026/11/12/610374-om-movie-new-update-vellinakshatram.jpg",
-    "release_date": "2026-11-20",
-    "ignore_soldout_chains": ["AMC"],
-    "extra": []
-  },
-
-  "dada": {
-    "movie_url": ["https://www.fandango.com/dada-2026-247784/movie-overview"],
-    "average_price": 25.0,
-    "max_price": 25.0,
-    "default_language": "Telugu",
-    "poster_url": "https://cdn.district.in/movies-assets/images/cinema/dada-poster-8b4d6530-aa8a-11f1-a34f-db50dbb91d4f.jpg?im=Resize,width=400",
-    "cover_url": "https://static.toiimg.com/thumb/resizemode-4,width-1280,height-720,msid-133872446/133872446.jpg",
-    "release_date": "2026-12-24",
-    "ignore_soldout_chains": ["AMC"],
-    "extra": []
-  },
-
   "january-12-vidudala": {
       "movie_url": ["https://www.fandango.com/january-12-vidudala-248907/movie-overview"],
       "average_price": 20.0,
@@ -81,5 +9,16 @@
       "release_date": "2027-01-12",
       "ignore_soldout_chains": ["AMC"],
       "extra": []
+  },
+  "kaaka": {
+    "movie_url": ["https://www.fandango.com/kaaka-2027-248728/movie-overview"],
+    "average_price": 25.0,
+    "max_price": 25.0,
+    "default_language": "Telugu",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BOTZmODRmMzgtZjRlNy00NGQ3LTljMTItMTE1NzFlMzYzODkyXkEyXkFqcGc@._V1_.jpg",
+    "cover_url": "https://i.cdn.newsbytesapp.com/images/l144_4931795945653.jpg",
+    "release_date": "2027-01-13",
+    "ignore_soldout_chains": ["AMC"],
+    "extra": ["EXTRA", "", "", 1500.0, 0, 80]
   }
 }

@@ -25,6 +25,7 @@ from utils.analytics_v2 import (
     combine_report_format_categories,
     publish_analytics_payload,
 )
+from utils.scraper_control import load_slot_assignment, sync_movie_catalog
 
 from utils.generateFandangoExcelReport import export_master_excel
 from utils.generateFandangoHTMLReport import generate_fandango_html_report
@@ -34,63 +35,28 @@ from utils.generateFandangoImageReport import generate_fandango_image_report
 # ── 1. CONFIGURATION ─────────────────────────────────────────────────────────
 # =============================================================================
 
-FANDANGO_QUEUE_NEXT_INDEX = None
+SCRAPER_REPOSITORY_ID = "america-vasoollu"
 
 # =============================================================================
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MOVIE_CONFIG_PATH = os.path.join(SCRIPT_DIR, "data", "movie_config.json")
-FANDANGO_QUEUE_PATH = os.path.join(SCRIPT_DIR, "data", "fandango_scrape_queue.json")
 
-def load_fandango_scrape_queue(queue_path):
-    try:
-        with open(queue_path, "r", encoding="utf-8") as queue_file:
-            queue_config = json.load(queue_file)
-    except (OSError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Could not load Fandango scrape queue at {queue_path}.") from exc
-
-    if not isinstance(queue_config, dict) or not isinstance(queue_config.get("queue"), list):
-        raise ValueError(
-            f"Fandango scrape queue must be an object containing a 'queue' list: {queue_path}"
-        )
-
-    scrape_queue = []
-    for index, item in enumerate(queue_config["queue"]):
-        if not isinstance(item, dict):
-            raise ValueError(f"Queue item {index + 1} must be an object.")
-        global_slug = item.get("global_slug")
-        show_date = item.get("show_date")
-        force_update_advance = item.get("force_update_advance", False)
-        if not isinstance(global_slug, str) or not global_slug.strip():
-            raise ValueError(f"Queue item {index + 1} must provide a non-empty 'global_slug'.")
-        if not isinstance(force_update_advance, bool):
-            raise ValueError(
-                f"Queue item {index + 1} field 'force_update_advance' must be a boolean."
-            )
-        if not isinstance(show_date, str):
-            raise ValueError(f"Queue item {index + 1} must provide 'show_date' in YYYY-MM-DD format.")
-        try:
-            parsed_show_date = datetime.strptime(show_date, "%Y-%m-%d")
-        except ValueError as exc:
-            raise ValueError(
-                f"Queue item {index + 1} has an invalid 'show_date': {show_date!r}."
-            ) from exc
-        if parsed_show_date.strftime("%Y-%m-%d") != show_date:
-            raise ValueError(
-                f"Queue item {index + 1} has an invalid 'show_date': {show_date!r}."
-            )
-        scrape_queue.append((global_slug.strip(), show_date, force_update_advance))
-    return scrape_queue
-
-def load_movie_config(config_path, global_slug):
+def load_movie_configs(config_path):
     try:
         with open(config_path, "r", encoding="utf-8") as config_file:
             movie_configs = json.load(config_file)
     except (OSError, json.JSONDecodeError) as exc:
         raise RuntimeError(f"Could not load movie configuration at {config_path}.") from exc
 
-    if not isinstance(movie_configs, dict):
-        raise ValueError(f"Movie configuration must be a JSON object: {config_path}")
+    if not isinstance(movie_configs, dict) or not movie_configs:
+        raise ValueError(f"Movie configuration must be a non-empty object: {config_path}")
+    return movie_configs
+
+
+def load_movie_config(config_path, global_slug, movie_configs=None):
+    if movie_configs is None:
+        movie_configs = load_movie_configs(config_path)
     movie_config = movie_configs.get(global_slug)
     if not isinstance(movie_config, dict):
         raise KeyError(
@@ -213,17 +179,15 @@ def parse_movie_targets(raw_movie_url_field):
     return primary_url, primary_slug, primary_id, target_movie_ids
 
 
-FANDANGO_SCRAPE_QUEUE = load_fandango_scrape_queue(FANDANGO_QUEUE_PATH)
-
-if not FANDANGO_SCRAPE_QUEUE:
-    print("ℹ️ FANDANGO_SCRAPE_QUEUE is empty; skipping scraper.")
-    raise SystemExit(0)
-
+FANDANGO_SLOT_ID = os.environ.get("FANDANGO_SLOT_ID", "").strip()
+if not FANDANGO_SLOT_ID:
+    raise RuntimeError("FANDANGO_SLOT_ID is required for Firebase slot mode.")
+MOVIE_CONFIGS = load_movie_configs(MOVIE_CONFIG_PATH)
 firebase_creds_json = os.environ.get("FIREBASE_CREDENTIALS")
 firebase_creds_file = os.environ.get("FIREBASE_CREDENTIALS_FILE")
 firebase_db_url = os.environ.get("FIREBASE_DATABASE_URL")
 if (not firebase_creds_json and not firebase_creds_file) or not firebase_db_url:
-    raise RuntimeError("Firebase credentials and database URL are required for queue mode.")
+    raise RuntimeError("Firebase credentials and database URL are required for slot mode.")
 if not firebase_admin._apps:
     if firebase_creds_json:
         queue_creds_dict = json.loads(firebase_creds_json)
@@ -235,25 +199,17 @@ if not firebase_admin._apps:
         {"databaseURL": firebase_db_url},
     )
 
-queue_index = db.reference("fandango_cron_currentindex").get()
-if queue_index is None:
-    queue_index = 0
-elif type(queue_index) is not int:
-    raise ValueError(
-        "Firebase fandango_cron_currentindex must be an integer or null."
-    )
-if queue_index < 0 or queue_index >= len(FANDANGO_SCRAPE_QUEUE):
-    queue_index = 0
-
-GLOBAL_MOVIE_SLUG, SHOW_DATE, FORCE_UPDATE_ADVANCE = FANDANGO_SCRAPE_QUEUE[queue_index]
-FANDANGO_QUEUE_NEXT_INDEX = queue_index + 1
-print(
-    f"📋 Queue item {queue_index + 1}/{len(FANDANGO_SCRAPE_QUEUE)}: "
-    f"{GLOBAL_MOVIE_SLUG} on {SHOW_DATE}"
+sync_movie_catalog(db, SCRAPER_REPOSITORY_ID, MOVIE_CONFIGS)
+GLOBAL_MOVIE_SLUG, SHOW_DATE, FORCE_UPDATE_ADVANCE = load_slot_assignment(
+    db,
+    FANDANGO_SLOT_ID,
+    SCRAPER_REPOSITORY_ID,
+    MOVIE_CONFIGS,
 )
+print(f"🗓️ Slot {FANDANGO_SLOT_ID}: {GLOBAL_MOVIE_SLUG} on {SHOW_DATE}")
 
 
-MOVIE_CONFIG = load_movie_config(MOVIE_CONFIG_PATH, GLOBAL_MOVIE_SLUG)
+MOVIE_CONFIG = load_movie_config(MOVIE_CONFIG_PATH, GLOBAL_MOVIE_SLUG, MOVIE_CONFIGS)
 RAW_MOVIE_URL_CONFIG = [
     entry
     for field in ("movie_url", "movie_urls", "movie_ids", "additional_movie_ids")
@@ -2203,11 +2159,9 @@ if __name__ == "__main__":
             )
             print("=" * 80)
 
-        db.reference("fandango_cron_currentindex").set(FANDANGO_QUEUE_NEXT_INDEX)
-        print(f"✅ Queue cursor advanced to {FANDANGO_QUEUE_NEXT_INDEX}.")
         mins, secs = divmod(pipeline_elapsed, 60)
-        print(f"🎉 Pipeline completely finished in {int(mins)} minutes and {int(secs)} seconds. No local files saved!")
+        print(f"🎉 Pipeline completely finished in {int(mins)} minutes and {int(secs)} seconds.")
 
     else:
         print("❌ No successful showtime seat maps were fetched across any state.")
-        raise RuntimeError("Queue item was not advanced because no showtime seat maps were fetched.")
+        raise RuntimeError("Slot run failed because no showtime seat maps were fetched.")

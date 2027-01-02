@@ -6,7 +6,15 @@ on:
   #     - master
   # schedule:
   #   - cron: '45 * * * *' # Runs at minute 45 every hour
-  workflow_dispatch: # Allows you to manually trigger it via GitHub UI
+  workflow_dispatch:
+    inputs:
+      slot_id:
+        description: Fixed overseas slot to run
+        required: true
+        type: choice
+        options:
+          - slot_ist_20
+          - slot_ist_50
 
 permissions:
   contents: read # Changed from write since we no longer commit/push files!
@@ -73,6 +81,7 @@ jobs:
           FIREBASE_DATABASE_URL: https://wkndcinema-default-rtdb.asia-southeast1.firebasedatabase.app
           INR_TO_USD: ${{ secrets.INR_TO_USD }}
           OVERWRITE_SNAPSHOT: "false"
+          FANDANGO_SLOT_ID: ${{ inputs.slot_id }}
           PLAYWRIGHT_BROWSER_TRACKING: "1"
         run: |
           python fandango_noblockv4.py

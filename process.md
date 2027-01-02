@@ -8,10 +8,11 @@ Fandango app.
 
 ## Configure and launch
 
-Set `SHOW_DATE`, `GLOBAL_MOVIE_SLUG`, and `FORCE_UPDATE_ADVANCE` in
-`fandango_noblockv4.py`. The selected movie's Fandango URL, language,
-average/max ticket prices, EXTRA adjustment, poster, cover, and release date
-are loaded from `data/movie_config.json`.
+`fandango_noblockv4.py` receives a fixed `FANDANGO_SLOT_ID` from the workflow.
+It syncs the movie-picker catalog from `data/movie_config.json`, then reads the
+selected movie, show date, and `force_update_advance` setting from
+`scraper_control/overseas/slots/{slot_id}` in Firebase. Full scraper settings
+remain in `data/movie_config.json`.
 
 The script also configures target states, worker count, seat-count mode,
 screen-level cached/physical overrides, theater merge IDs, and sold-out chain
@@ -19,15 +20,22 @@ filters. Firebase credentials and database URL are supplied through the
 workflow environment/secrets. `OVERWRITE_SNAPSHOT` is environment-controlled
 and defaults to `false`.
 
-The repository has two GitHub Actions workflows: the ordinary scrape
-workflow sets `OVERWRITE_SNAPSHOT=false`; the daily snapshot workflow sets it
-to `true`. Their schedule triggers are currently commented out, so they run
-when manually dispatched unless those triggers are enabled.
+Both GitHub Actions workflows require a `slot_id` input. The two Cloudflare
+cron triggers dispatch their matching IST slots; the regular workflow sets
+`OVERWRITE_SNAPSHOT=false`, and the daily snapshot workflow sets it to `true`.
+The daily workflow remains manual-only.
+
+To preview the initial Firebase slot/catalog seed, run
+`python firebase_updates/seed_scraper_control.py` from this repository. Add
+`--apply` only when ready to write the initial data. The script reads this
+repository and its sibling `fandango-web-new-2` checkout and preserves existing
+slot assignments.
 
 ## End-to-end run
 
-1. Initialize configuration and Firebase, load
-   `state_theatre_mapping.json`, and enqueue theaters from configured states.
+1. Initialize Firebase, sync this repo's movie-picker catalog, load and
+   validate the assigned slot, then load `state_theatre_mapping.json` and
+   enqueue theaters from configured states.
 2. Read the published Firebase active run for previous-show reconciliation
    and previous-run comparisons. Read the daily comparison baseline separately
    for report momentum and daily comparison metrics.
@@ -47,9 +55,9 @@ when manually dispatched unless those triggers are enabled.
    entries, V2 analytics/detail pages, movie metadata, and refreshed USA/global
    portal views.
 
-If credentials are unavailable, scraping and local report generation can
-still proceed, but there is no previous Firebase run to reconcile and no
-analytics/portal publication. If no show rows were produced, reports and
+Firebase credentials and the database URL are required to sync the movie
+catalog and read the assigned slot, so a cron slot run stops before scraping
+when either is unavailable. If no show rows are produced, reports and
 analytics publication are skipped.
 
 ## Seat/map processing outcomes
